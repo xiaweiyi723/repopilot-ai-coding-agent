@@ -1,0 +1,24 @@
+{"id":"scan-en","question":"Where is the repository inventory collected?","answerable":true,"path":"scanner.py","symbol":"scan_repository"}
+{"id":"scan-zh","question":"哪里扫描仓库并收集文件清单？","answerable":true,"path":"scanner.py","symbol":"scan_repository"}
+{"id":"signature-en","question":"What formats a function signature?","answerable":true,"path":"symbols.py","symbol":"_format_signature"}
+{"id":"signature-zh","question":"函数签名如何格式化？","answerable":true,"path":"symbols.py","symbol":"_format_signature"}
+{"id":"imports-en","question":"What stores an import reference?","answerable":true,"path":"symbols.py","symbol":"ImportReference"}
+{"id":"imports-zh","question":"在哪里保存导入引用？","answerable":true,"path":"symbols.py","symbol":"ImportReference"}
+{"id":"window-en","question":"How are overlapping line windows made?","answerable":true,"path":"chunks.py","symbol":"_line_windows"}
+{"id":"window-zh","question":"怎样创建有重叠的行窗口？","answerable":true,"path":"chunks.py","symbol":"_line_windows"}
+{"id":"rank-en","question":"How does BM25 rank code snippets?","answerable":true,"path":"retrieval.py","symbol":"BM25Index"}
+{"id":"rank-zh","question":"BM25如何排序代码片段？","answerable":true,"path":"retrieval.py","symbol":"BM25Index"}
+{"id":"token-en","question":"Where are camelCase identifiers tokenized?","answerable":true,"path":"retrieval.py","symbol":"tokenize"}
+{"id":"token-zh","question":"哪里对camelCase标识符做分词？","answerable":true,"path":"retrieval.py","symbol":"tokenize"}
+{"id":"quote-en","question":"Where is the excerpt truncated?","answerable":true,"path":"qa.py","symbol":"_excerpt"}
+{"id":"quote-zh","question":"在哪里截断摘录？","answerable":true,"path":"qa.py","symbol":"_excerpt"}
+{"id":"plan-en","question":"What builds a change plan from an issue?","answerable":true,"path":"planner.py","symbol":"plan_repository"}
+{"id":"plan-zh","question":"如何根据问题生成修改计划？","answerable":true,"path":"planner.py","symbol":"plan_repository"}
+{"id":"cases-en","question":"What loads benchmark cases?","answerable":true,"path":"benchmark.py","symbol":"load_cases"}
+{"id":"cases-zh","question":"在哪里加载评测用例？","answerable":true,"path":"benchmark.py","symbol":"load_cases"}
+{"id":"diff-en","question":"Where is a unified diff generated?","answerable":true,"path":"patches.py","symbol":"_diff"}
+{"id":"diff-zh","question":"在哪里生成统一差异？","answerable":true,"path":"patches.py","symbol":"_diff"}
+{"id":"negative-weather-en","question":"How is the weather forecast calculated?","answerable":false}
+{"id":"negative-weather-zh","question":"如何计算天气预报？","answerable":false}
+{"id":"negative-shipping-en","question":"Where is the shipping address for an order stored?","answerable":false}
+{"id":"negative-shipping-zh","question":"订单的收货地址保存在哪里？","answerable":false}
