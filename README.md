@@ -1,19 +1,51 @@
-# RepoPilot — Evidence-first AI Coding Agent
+# RepoPilot
 
-RepoPilot is a portfolio project that explores how an AI coding agent can understand an unfamiliar repository, retrieve the right context, answer questions with evidence, propose reviewable patches, and verify results with tests.
+RepoPilot is a local code search tool for developers and AI agents. Ask a question about a repository and inspect the matching code, file paths and line numbers. It uses Python's abstract syntax tree to split code at function and class boundaries, then ranks the passages with BM25. Search and evaluation run without an API key.
 
-## Project status
+## Can a Chinese question find an English function?
 
-Development updates were temporarily paused due to academic commitments. Implementation has reached Day 10; Days 11–14 remain planned milestones. The dates in the original build plan are initial targets, and the day numbers now indicate milestone order.
+The original search missed **“在哪里解析Python语法？”** (“Where is Python syntax parsed?”). The tokenizer treated the mixed text as one word. Separating `Python` from the surrounding Chinese characters brought [`extract_python_module`](src/repopilot/symbols.py) to second place. Adding the terms `syntax` and `parse` moved it to first.
 
-Remaining work:
+The latest experiment compares three ways to process queries against the same 70 code chunks. Each language has 10 questions with a labelled target and two questions the tool should decline.
 
-- **Day 11:** FastAPI service and a web demo for scanning, repository Q&A, change planning, and diff inspection.
-- **Day 12:** Input defenses, secret redaction, structured logs, and error handling.
-- **Day 13:** GitHub Actions, Docker setup, architecture notes, and a usage tutorial.
-- **Day 14:** Final evaluation, demo video, release notes, and the v0.1.0 release.
+| Query language and method | Target in top 3 | Target ranked first | Correct refusals |
+| --- | ---: | ---: | ---: |
+| Chinese, original BM25 | 0/10 | 0/10 | 2/2 |
+| Chinese, separate scripts | 1/10 | 1/10 | 2/2 |
+| Chinese, separate scripts and add glossary terms | **9/10** | **8/10** | **1/2** |
+| English, same results for all three methods | 8/10 | 6/10 | 2/2 |
 
-## Build progress
+**What went wrong?** The glossary helped find code, but it also turned a question about shipping addresses into a match for unrelated command-line code. The cited lines existed and still didn't answer the question.
+
+The glossary and these AI-assisted development questions were written together. The results show how the rules behave on familiar vocabulary. Testing on independently written questions and other repositories is the next step. The experimental rules run only in the comparison script. The default CLI still uses the original BM25 search.
+
+[Full results and limitations](experiments/README.md) · [24 paired queries](experiments/paired-queries.jsonl) · [Experiment code](experiments/compare_queries.py) · [Original 13-case benchmark](docs/day7-benchmark.md)
+
+## Try it locally
+
+From the repository root with Python 3.10 or later, run the following commands.
+
+```sh
+python -m pip install -e .
+repopilot ask "Where is Python syntax parsed?" src/repopilot
+python -m experiments.compare_queries > results.json
+python -m unittest discover -s tests -v
+```
+
+Open `results.json` to inspect each query, citation location and rank. The results include dataset and source fingerprints for reproducibility. The original 13 cases are scored separately from the English and Chinese pairs.
+
+## Current capabilities
+
+- **Explore code.** Scan a directory, look up symbols and imports, and retrieve source excerpts with line numbers.
+- **Review a change.** Generate a plan with candidate files or preview a unified diff from explicit edits. RepoPilot does not apply changes automatically.
+- **Check a repository.** Run approved checks in a preconfigured Docker container. [Verification notes](docs/day10-verification.md) describe the setup and the limits of the local tests.
+
+The command-line tools and the bilingual retrieval experiment are available now. The web demo, CI workflow and packaged release remain planned.
+
+## Implementation notes
+
+<details>
+<summary>Expand the original ten development milestones</summary>
 
 ### Day 1 — Repository scanner
 
@@ -96,16 +128,11 @@ Added a Docker-only adapter for fixed `unittest` and `ruff` checks, explicit exe
 
 See [setup, safety boundaries and test evidence](docs/day10-verification.md). Local validation: 43 tests, 42 passed and one Windows-symlink skip. Docker policy/result tests are mocked; trusted helper subprocesses exercise timeout and output limits. **Live Docker execution has not been validated on this development machine because Docker is unavailable.**
 
-## Architecture target
+</details>
 
-User issue → repository scanner → symbol map → chunk/index → context retrieval → grounded answer/planning → reviewable diff → test verification
-
-RepoPilot defaults to read-only analysis and diff-only proposals. It will never execute generated commands or modify a target repository without explicit user action.
-
-## Quick start
+## More CLI examples
 
 ~~~bash
-python -m pip install -e .
 repopilot scan .
 repopilot symbols . --json
 repopilot chunks . --max-lines 80 --overlap-lines 10 --json
@@ -114,16 +141,7 @@ repopilot ask "Where is Python syntax parsed?" src/repopilot
 repopilot ask "Where is Python syntax parsed?" src/repopilot --json
 ~~~
 
-Run the tests:
-
-~~~bash
-python -m pip install -e ".[dev]"
-python -m unittest discover -s tests -v
-~~~
-
-## Two-week build log
-
-The dated plan and acceptance criteria are in [docs/14-day-build-plan.md](docs/14-day-build-plan.md). Each day ends with a working feature, tests or evaluation evidence, and one focused public update.
+[Original development plan](docs/14-day-build-plan.md)
 
 ## Design references
 
